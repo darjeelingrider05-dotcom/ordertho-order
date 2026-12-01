@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXUS // SUPER APP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #040B1A;
+      --bg-mid: #071633;
+      --bg-light: #0B254D;
+      --cyan: #00F0FF;
+      --cyan-dim: rgba(0, 240, 255, 0.16);
+      --cyan-border: rgba(0, 240, 255, 0.28);
+      --blue-glow: #2979FF;
+      --green: #00FFA3;
+      --amber: #FFB800;
+      --red: #FF3B6B;
+      --text: #EAF6FF;
+      --text-muted: #88A8CC;
+      --glass: rgba(8, 22, 50, 0.66);
+      --glass-strong: rgba(6, 17, 40, 0.86);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-display: 'Orbitron', 'Rajdhani', system-ui, sans-serif;
+      --font-tech: 'Rajdhani', system-ui, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #020611;
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow: hidden;
+    }
+
+    /* Desktop ambient wrapper -> Mobile 9:16 frame */
+    .viewport-host {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 240, 255, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(41, 121, 255, 0.12), transparent 50%),
+        #020611;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 430px;
+      background: linear-gradient(165deg, var(--bg-deep) 0%, var(--bg-mid) 52%, var(--bg-light) 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px rgba(0, 240, 255, 0.14), 0 25px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        height: min(92dvh, 860px);
+        border-radius: 34px;
+        border: 1.5px solid rgba(0, 240, 255, 0.35);
+      }
+    }
+
+    /* Futuristic Circuit Background Layer */
+    .circuit-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    .scanline-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 240, 255, 0.015) 4px
+      );
+    }
+
+    .screen-layer {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Scrollable content area */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px;
+      padding-bottom: 28px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 240, 255, 0.3) transparent;
+    }
+    .scroll-area::-webkit-scrollbar { width: 4px; }
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.3);
+      border-radius: 99px;
+    }
+
+    /* Glassmorphism & HUD Components */
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--cyan-border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 240, 255, 0.14);
+    }
+
+    .hud-header {
+      padding: 14px 16px 12px;
+      background: rgba(4, 11, 26, 0.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .hud-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.5);
+    }
+
+    .tech-label {
+      font-family: var(--font-tech);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Buttons & Interactive Feedback */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-cyan {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #00F0FF 0%, #00A6FF 100%);
+      color: #021024;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .btn-cyan:hover {
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.7);
+    }
+
+    .btn-outline {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      color: var(--cyan);
+      font-family: var(--font-tech);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+    .btn-outline:hover {
+      background: rgba(0, 240, 255, 0.18);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+    }
+
+    .btn-ghost {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      font-family: var(--font-tech);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+    .btn-back:hover {
+      background: rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.24);
+      color: var(--cyan);
+    }
+
+    /* Inputs */
+    .cyber-input, .cyber-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(3, 10, 26, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.26);
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--font-body);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .cyber-input:focus, .cyber-select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+    }
+    .cyber-input::placeholder {
+      color: #5D7FA6;
+    }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 22px;
+      overflow-y: auto;
+    }
+
+    .cyber-logo-ring {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.22), rgba(4, 11, 26, 0.8));
+      border: 1.5px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.35);
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(0, 240, 255, 0.3); }
+      50% { box-shadow: 0 0 36px rgba(0, 240, 255, 0.65); }
+    }
+
+    .google-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .google-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--cyan);
+    }
+
+    /* Dashboard Grid */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+    }
+
+    .module-tile {
+      position: relative;
+      padding: 14px 8px 12px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, rgba(11, 32, 70, 0.72), rgba(4, 12, 30, 0.82));
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .module-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.16), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.22s;
+    }
+    .module-tile:hover, .module-tile:focus-visible {
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+      transform: translateY(-2px);
+    }
+    .module-tile:hover::before {
+      opacity: 1;
+    }
+
+    .tile-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.15);
+    }
+
+    .tile-label {
+      font-family: var(--font-tech);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .tile-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: rgba(0, 240, 255, 0.18);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: var(--cyan);
+      font-family: var(--font-tech);
+    }
+
+    /* Pills & Tabs */
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tab-row::-webkit-scrollbar { display: none; }
+
+    .tab-pill {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 99px;
+      background: rgba(0, 240, 255, 0.07);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      color: var(--text-muted);
+      font-family: var(--font-tech);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .tab-pill.active {
+      background: rgba(0, 240, 255, 0.22);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
+    /* Badges & Status */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-tech);
+      letter-spacing: 0.5px;
+    }
+    .badge-green { background: rgba(0, 255, 163, 0.14); color: var(--green); border: 1px solid rgba(0, 255, 163, 0.35); }
+    .badge-red { background: rgba(255, 59, 107, 0.14); color: var(--red); border: 1px solid rgba(255, 59, 107, 0.35); }
+    .badge-amber { background: rgba(255, 184, 0, 0.14); color: var(--amber); border: 1px solid rgba(255, 184, 0, 0.35); }
+    .badge-cyan { background: rgba(0, 240, 255, 0.14); color: var(--cyan); border: 1px solid rgba(0, 240, 255, 0.35); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 8, 20, 0.8);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      animation: fadeIn 0.18s ease;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-height: 82dvh;
+      overflow-y: auto;
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(170deg, #091B3D, #040B1A);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 36px rgba(0, 240, 255, 0.25);
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .toast-box {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: calc(100% - 32px);
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(4, 18, 42, 0.95);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.35);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: slideUp 0.2s ease;
+    }
+
+    /* Utility layout classes */
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-start { display: flex; align-items: center; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .p-14 { padding: 14px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .text-cyan { color: var(--cyan); }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+    .text-muted { color: var(--text-muted); }
+    .fw-700 { font-weight: 700; }
+    .fs-12 { font-size: 12px; }
+    .fs-13 { font-size: 13px; }
+    .fs-14 { font-size: 14px; }
+    .fs-18 { font-size: 18px; }
+    .fs-24 { font-size: 24px; }
+    .font-display { font-family: var(--font-display); }
+    .font-tech { font-family: var(--font-tech); }
+
+    .h-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    .screen-enter {
+      animation: screenIn 0.22s ease;
+    }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+    .heart-beat {
+      animation: pulseBeat 1s infinite ease-in-out;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #00F0FF, #00FFA3);
+      transition: width 0.35s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-host">
+    <div class="app-shell" id="app-shell">
+      <!-- Futuristic Circuit SVG Overlay -->
+      <svg class="circuit-bg" viewBox="0 0 430 860" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cLine" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.32" />
+            <stop offset="50%" stop-color="#2979FF" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#00F0FF" stop-opacity="0.28" />
+          </linearGradient>
+        </defs>
+        <g stroke="url(#cLine)" stroke-width="1" fill="none">
+          <path d="M0 90 H75 L105 120 H210" />
+          <path d="M430 140 H320 L290 170 H190" />
+          <path d="M0 320 H50 L85 355 V450 L120 485" />
+          <path d="M430 420 H360 L330 450 V560 L290 600" />
+          <path d="M40 860 V760 L85 715 H185" />
+          <path d="M390 860 V740 L345 695 H260" />
+          <circle cx="210" cy="120" r="3" fill="#00F0FF" />
+          <circle cx="190" cy="170" r="3" fill="#00F0FF" />
+          <circle cx="120" cy="485" r="3" fill="#00F0FF" />
+          <circle cx="290" cy="600" r="3" fill="#00F0FF" />
+          <circle cx="185" cy="715" r="3" fill="#00F0FF" />
+          <circle cx="260" cy="695" r="3" fill="#00F0FF" />
+        </g>
+      </svg>
+      <div class="scanline-overlay"></div>
+
+      <!-- Main Dynamic Screen Layer -->
+      <div class="screen-layer" id="screen-root"></div>
+
+      <!-- Modal & Toast Roots -->
+      <div id="modal-root"></div>
+      <div id="toast-root"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       WEB AUDIO SCI-FI FEEDBACK ENGINE
+    ============================================================ */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+      play(type = 'tap') {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          if (type === 'tap') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(760, now);
+            osc.frequency.exponentialRampToValueAtTime(1180, now + 0.05);
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.065);
+          } else if (type === 'success') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.setValueAtTime(780, now + 0.07);
+            osc.frequency.setValueAtTime(1040, now + 0.14);
+            gain.gain.setValueAtTime(0.055, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.26);
+          } else if (type === 'error') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(130, now + 0.15);
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          }
+        } catch (e) {}
+      }
+    };
+
+    /* ============================================================
+       SVG ICON LIBRARY (Crisp Neon-Ready Vector Icons)
+    ============================================================ */
+    const Icons = {
+      wallet: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 12h6"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/></svg>`,
+      travel: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`,
+      bank: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3L2 8h20L12 3z"/></svg>`,
+      stocks: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>`,
+      khata: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h7"/></svg>`,
+      entertainment: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg>`,
+      sport: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3c2.5 3 2.5 15 0 18M3 12h18M5.6 6.6c4 2 8.8 2 12.8 0M5.6 17.4c4-2 8.8-2 12.8 0"/></svg>`,
+      news: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h14v16H4z"/><path d="M18 8h2v10a2 2 0 0 1-2 2"/><path d="M8 8h6M8 12h6M8 16h4"/></svg>`,
+      ecommerce: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+      food: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`,
+      ride: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>`,
+      building: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 13v.01M9 17v.01M15 14v.01M15 18v.01"/></svg>`,
+      delivery: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+      b2b: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>`,
+      bazar: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5 11v9h14v-9"/></svg>`,
+      upload: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+      health: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+      bills: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 3 2 3-2 3 2 3-2V8z"/><path d="M14 2v6h6M8 12h8M8 16h5"/></svg>`,
+      back: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`,
+      soundOn: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      soundOff: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+      shield: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`
+    };
+
+    /* ============================================================
+       APPLICATION STATE & REALISTIC INDIAN DATA
+    ============================================================ */
+    const State = {
+      screen: 'auth', // 'auth' | 'dashboard' | moduleId
+      authMode: 'signup', // 'signup' | 'signin'
+      user: {
+        name: 'Aarav Verma',
+        email: 'aarav.verma@nexus.in',
+        signedIn: false
+      },
+      dashboardSearch: '',
+
+      wallet: {
+        balance: 24850,
+        transactions: [
+          { id: 1, title: 'Cashback Reward - Super Pay', time: 'Today, 2:14 PM', amount: 150, type: 'credit' },
+          { id: 2, title: 'Zomato / Cyber Biryani', time: 'Yesterday, 8:40 PM', amount: 420, type: 'debit' },
+          { id: 3, title: 'Added from Maharaza Bank', time: '29 Nov, 11:10 AM', amount: 5000, type: 'credit' },
+          { id: 4, title: 'Metro Smart Recharge', time: '27 Nov, 9:05 AM', amount: 300, type: 'debit' }
+        ],
+        offers: [
+          { code: 'CYBER200', title: 'Flat ₹200 Cashback on Flight Bookings', desc: 'Min. spend ₹3,500 via Super Wallet' },
+          { code: 'SUPER50', title: '₹50 Instant Bonus on Bill Desk', desc: 'Valid on Electricity & Broadband' }
+        ]
+      },
+
+      travel: {
+        tab: 'Flights',
+        from: 'DEL (New Delhi)',
+        to: 'BOM (Mumbai)',
+        date: '2026-12-12',
+        searchTriggered: false,
+        listings: {
+          Flights: [
+            { id: 'f1', carrier: 'Air India Express', code: 'AI-865', route: 'DEL → BOM', time: '07:30 - 09:45', dur: '2h 15m • Non-stop', price: 4899 },
+            { id: 'f2', carrier: 'IndiGo Neo', code: '6E-2104', route: 'DEL → BOM', time: '14:15 - 16:35', dur: '2h 20m • Non-stop', price: 5249 },
+            { id: 'f3', carrier: 'Vistara Cyber', code: 'UK-945', route: 'DEL → BLR', time: '18:00 - 20:50', dur: '2h 50m • Non-stop', price: 6150 }
+          ],
+          Hotels: [
+            { id: 'h1', carrier: 'Taj Cyber Bay', code: '5★ Luxury', route: 'Colaba, Mumbai', time: 'Free Breakfast & Wi-Fi', dur: '1 Night • 2 Guests', price: 8999 },
+            { id: 'h2', carrier: 'Novotel Tech Park', code: '4★ Business', route: 'BKC, Mumbai', time: 'Pool & EV Charger', dur: '1 Night • 2 Guests', price: 5499 }
+          ],
+          Trains: [
+            { id: 't1', carrier: 'Vande Bharat Exp', code: '22222', route: 'NDLS → MMCT', time: '06:00 - 19:45', dur: 'EC Executive Chair', price: 2980 },
+            { id: 't2', carrier: 'Tejas Rajdhani', code: '12952', route: 'NDLS → BCT', time: '16:55 - 08:35', dur: '2A • 2nd AC Tier', price: 2450 }
+          ]
+        },
+        packages: [
+          { name: 'Goa Neon Beaches', days: '3N / 4D', price: 11999, tag: 'Bestseller' },
+          { name: 'Ladakh Starlight', days: '5N / 6D', price: 21499, tag: 'Adventure' },
+          { name: 'Kerala Backwaters', days: '4N / 5D', price: 15800, tag: 'Relax' }
+        ]
+      },
+
+      bank: {
+        unlocked: false,
+        pinInput: '',
+        balance: 148250.50,
+        accountNo: 'MRZ-9048-XXXX-3318',
+        upiId: 'aarav.verma@maharazabank',
+        cardFrozen: false,
+        cardLimit: 100000,
+        txns: [
+          { title: 'Salary Credit - TechCorp India', date: '01 Dec', amount: 85000, type: 'credit' },
+          { title: 'NEFT - Aarav Rent Noida', date: '30 Nov', amount: 22000, type: 'debit' },
+          { title: 'UPI - Super Wallet Topup', date: '29 Nov', amount: 5000, type: 'debit' },
+          { title: 'Dividend - NIFTY Bees', date: '26 Nov', amount: 1420.50, type: 'credit' }
+        ]
+      },
+
+      stocks: {
+        timeframe: '1D',
+        niftyPrice: 24865.40,
+        niftyChange: '+1.24%',
+        series: {
+          '1D': [24520, 24580, 24540, 24630, 24710, 24690, 24780, 24835, 24865],
+          '1W': [24110, 24250, 24190, 24380, 24510, 24640, 24865],
+          '1M': [23400, 23750, 23620, 24050, 24310, 24590, 24865],
+          '1Y': [20800, 21600, 22100, 22950, 23700, 24200, 24865]
+        },
+        watchlist: [
+          { sym: 'RELIANCE', name: 'Reliance Industries', price: 2984.50, change: +1.85, qty: 4 },
+          { sym: 'TATA', name: 'Tata Consultancy / Motors', price: 4112.20, change: +2.34, qty: 2 },
+          { sym: 'INFOSYS', name: 'Infosys Limited', price: 1894.75, change: -0.62, qty: 5 },
+          { sym: 'HDFCBANK', name: 'HDFC Bank Ltd', price: 1742.10, change: +0.94, qty: 3 }
+        ]
+      },
+
+      khata: {
+        entries: [
+          { id: 1, party: 'Rohan Sharma (Hardware)', amount: 4500, type: 'give', date: '01 Dec, 11:20 AM', note: 'Router & Cat6 cables' },
+          { id: 2, party: 'Meera Textiles', amount: 8200, type: 'got', date: '30 Nov, 05:15 PM', note: 'Invoice #412 settled' },
+          { id: 3, party: 'Vikram Logistics', amount: 2300, type: 'give', date: '28 Nov, 02:40 PM', note: 'Parcel advance' },
+          { id: 4, party: 'Ananya Studio', amount: 1500, type: 'got', date: '25 Nov, 06:10 PM', note: 'Design advance' }
+        ]
+      },
+
+      entertainment: {
+        featured: { title: 'CYBER-YODDHA', genre: 'Sci-Fi Action • 4K HDR • 2026', desc: 'In Neo-Indraprastha 2099, a rogue neural-knight defends the quantum grid against rogue AI syndicates.' },
+        rows: [
+          {
+            title: 'Trending Now',
+            items: [
+              { title: 'Cyber-Yoddha', tag: 'NEW EP', color: '#00F0FF', progress: 0 },
+              { title: 'Mumbai Zero-G', tag: 'TOP 1', color: '#00FFA3', progress: 0 },
+              { title: 'Quantum Bazaar', tag: '4K', color: '#FFB800', progress: 0 }
+            ]
+          },
+          {
+            title: 'Continue Watching',
+            items: [
+              { title: 'ISRO: Mars Drift', tag: 'S2 E4', color: '#2979FF', progress: 68 },
+              { title: 'Code Kalika', tag: '1h 12m left', color: '#00F0FF', progress: 42 }
+            ]
+          },
+          {
+            title: 'Sci-Fi Series',
+            items: [
+              { title: 'Neural Mandala', tag: '8.9★', color: '#FF3B6B', progress: 0 },
+              { title: 'Bengaluru 2140', tag: '8.6★', color: '#00F0FF', progress: 0 },
+              { title: 'Orbital Express', tag: '8.4★', color: '#00FFA3', progress: 0 }
+            ]
+          }
+        ]
+      },
+
+      sport: {
+        live: {
+          series: 'Border-Gavaskar T20I Series • 3rd T20I',
+          teamA: 'IND',
+          teamB: 'AUS',
+          runs: 188,
+          wickets: 3,
+          overs: '17.4',
+          target: 'AUS 192/6 (20.0)',
+          striker: 'Suryakumar 64*(29)',
+          nonStriker: 'Hardik 28*(14)'
+        },
+        schedule: [
+          { id: 's1', match: 'IND vs AUS • 4th T20I', venue: 'Bengaluru • 04 Dec, 7:00 PM', sport: 'Cricket' },
+          { id: 's2', match: 'Mumbai City vs Mohun Bagan', venue: 'ISL Arena • 05 Dec, 7:30 PM', sport: 'Football' },
+          { id: 's3', match: 'PV Sindhu vs An Se-young', venue: 'BWF Finals • 06 Dec, 2:30 PM', sport: 'Badminton' }
+        ],
+        reminded: [],
+        stories: [
+          { title: 'India surges ahead in death overs with blazing strike rate', time: '12 mins ago' },
+          { title: 'ISRO-backed smart cricket analytics debuts in IPL 2027 trials', time: '2 hrs ago' }
+        ]
+      },
+
+      news: {
+        category: 'Trending',
+        bookmarks: [],
+        articles: [
+          { id: 'n1', cat: 'Trending', title: 'India Launches Next-Gen Quantum UPI Corridor for Instant Cross-Border Trade', source: 'Global Chronicle India', time: '25m ago', summary: 'NPCI and Maharaza Financial Grid unveil sub-second settlement across 14 partner nations.' },
+          { id: 'n2', cat: 'India', title: 'High-Speed Hyperloop Corridor Approved Between Mumbai & Pune Tech Hubs', source: 'InfraWatch', time: '1h ago', summary: 'Expected to slash inter-city commute times to just 24 minutes by 2029.' },
+          { id: 'n3', cat: 'Tech', title: 'Indigenous 3nm AI Chip "Shakti-X" Enters Mass Production in Gujarat', source: 'CyberTech Daily', time: '2h ago', summary: 'Designed for edge smartphones, autonomous EVs, and neural cloud racks.' },
+          { id: 'n4', cat: 'World', title: 'Global Clean Fusion Alliance Reaches 400-Second Sustained Plasma Milestone', source: 'World Wire', time: '4h ago', summary: 'Breakthrough promises commercial clean grid baseload within the decade.' },
+          { id: 'n5', cat: 'Tech', title: 'Super Apps Dominate 2026 Mobile Commerce Across Tier-2 & Tier-3 Cities', source: 'FinPulse', time: '5h ago', summary: 'Unified digital wallets and voice-first interfaces drive 3x adoption.' }
+        ]
+      },
+
+      ecommerce: {
+        category: 'All',
+        search: '',
+        cart: [
+          { id: 'p1', name: 'CyberPulse ANC Earbuds', price: 2499, qty: 1 }
+        ],
+        products: [
+          { id: 'p1', name: 'CyberPulse ANC Earbuds', cat: 'Electronics', price: 2499, mrp: 3999, rating: '4.8', tag: '40h Battery' },
+          { id: 'p2', name: 'HoloWatch Ultra AMOLED', cat: 'Electronics', price: 4299, mrp: 6999, rating: '4.7', tag: 'GPS + SpO2' },
+          { id: 'p3', name: 'Neo-Tech Bomber Jacket', cat: 'Fashion', price: 1899, mrp: 2999, rating: '4.6', tag: 'Waterproof' },
+          { id: 'p4', name: 'Quantum LED Desk Lamp', cat: 'Home Decor', price: 1299, mrp: 1999, rating: '4.9', tag: 'Wireless Charge' },
+          { id: 'p5', name: 'Organic Kashmiri Saffron & Tea', cat: 'Groceries', price: 649, mrp: 850, rating: '4.8', tag: 'Farm Fresh' },
+          { id: 'p6', name: 'AeroMesh Running Sneakers', cat: 'Fashion', price: 2799, mrp: 4499, rating: '4.5', tag: 'Ultra Light' }
+        ]
+      },
+
+      food: {
+        category: 'All',
+        search: '',
+        restaurants: [
+          { id: 'r1', name: 'Cyber Spice Kitchen', cat: 'Indian', rating: '4.8', time: '22 min', cost: '₹350 for two', dish: 'Hyderabadi Dum Biryani', price: 260 },
+          { id: 'r2', name: 'Neon Crust Pizzeria', cat: 'Pizza', rating: '4.7', time: '25 min', cost: '₹450 for two', dish: 'Peri-Peri Paneer Overload', price: 320 },
+          { id: 'r3', name: 'Quantum Smash Burger', cat: 'Burger', rating: '4.6', time: '18 min', cost: '₹300 for two', dish: 'Double Crispy Cyber Burger', price: 199 },
+          { id: 'r4', name: 'Dragon Wok Express', cat: 'Chinese', rating: '4.5', time: '28 min', cost: '₹380 for two', dish: 'Schezwan Hakka Noodles', price: 220 }
+        ],
+        orders: []
+      },
+
+      ride: {
+        pickup: 'CyberHub Tower B, Gurugram',
+        drop: 'IGI Airport Terminal 3',
+        selectedType: 'Sedan',
+        options: [
+          { type: 'Bike', eta: '3 min', seats: '1 Seat', fare: 149, desc: 'Fastest through traffic' },
+          { type: 'Sedan', eta: '4 min', seats: '4 Seats', fare: 389, desc: 'AC Prime • Free Wi-Fi' },
+          { type: 'SUV', eta: '6 min', seats: '6 Seats', fare: 599, desc: 'Spacious XL EV' }
+        ],
+        activeBooking: null
+      },
+
+      building: {
+        tab: 'Buy',
+        selectedPin: 'b1',
+        listings: [
+          { id: 'b1', tab: 'Buy', name: 'Skyline Apartments', loc: 'Sector 62, Noida', price: '₹1.45 Cr', spec: '3 BHK • 1,850 sq.ft', pinX: 78, pinY: 56, tour: 'Panoramic sky-deck, EV parking & smart home automation.' },
+          { id: 'b2', tab: 'Buy', name: 'Commercial Hub Tower', loc: 'GIFT City / BKC', price: '₹3.20 Cr', spec: 'Grade-A Office • 2,400 sq.ft', pinX: 215, pinY: 82, tour: 'LEED Platinum glass facade with metro skywalk.' },
+          { id: 'b3', tab: 'Rent', name: 'Cyberia Smart Studio', loc: 'Indiranagar, Bengaluru', price: '₹34,000/mo', spec: '1 BHK Furnished • 720 sq.ft', pinX: 145, pinY: 105, tour: 'Biometric lock, 1Gbps fiber & rooftop workspace.' },
+          { id: 'b4', tab: 'Projects', name: 'Nexus Horizon Phase II', loc: 'Powai, Mumbai', price: '₹2.10 Cr onwards', spec: 'Possession Dec 2027', pinX: 300, pinY: 64, tour: 'AI-managed energy grid, infinity pool & helipad.' }
+        ]
+      },
+
+      delivery: {
+        packageId: 'QD-9042-IN',
+        sender: 'Nexus Tech Hub, Bengaluru',
+        receiver: 'Aarav Verma, Indiranagar',
+        otp: '4829',
+        otpRevealed: false,
+        agent: 'Karan Mehta (+91 98XXX-41209)',
+        stepIndex: 2, // 0..4
+        steps: ['Order Placed', 'Packed at Hub', 'In Transit', 'Out for Delivery', 'Delivered']
+      },
+
+      b2b: {
+        category: 'All',
+        items: [
+          { id: 'w1', name: 'Industrial Smart LED Floodlights (50W)', cat: 'Electricals', supplier: 'Bharat Lumina Mfg', moq: '50 Units', price: 420 },
+          { id: 'w2', name: 'Corrugated E-Commerce Boxes (Pack of 100)', cat: 'Packaging', supplier: 'EcoPack Pune', moq: '5 Packs', price: 1150 },
+          { id: 'w3', name: 'IoT Cold-Chain Temp Sensors', cat: 'Electronics', supplier: 'Synapse Micro', moq: '20 Units', price: 890 },
+          { id: 'w4', name: 'Grade-A Cotton Uniform Polos', cat: 'Apparel', supplier: 'Tirupur KnitWorks', moq: '100 Pcs', price: 215 }
+        ],
+        rfqs: [
+          { item: 'IoT Cold-Chain Sensors', qty: '150 Units', status: '2 Quotes Received' }
+        ]
+      },
+
+      bazar: {
+        category: 'All',
+        claimed: [],
+        deals: [
+          { id: 'bz1', shop: 'FreshMart Hyperlocal', cat: 'Groceries', dist: '450 m', rating: '4.8', deal: 'Flat 25% OFF on Fruits & Dairy', min: 'Min order ₹299' },
+          { id: 'bz2', shop: 'Apex Digital Zone', cat: 'Electronics', dist: '1.1 km', rating: '4.6', deal: '₹500 Instant Off on Accessories', min: 'Valid in-store & pickup' },
+          { id: 'bz3', shop: 'Apollo Cyber Pharmacy', cat: 'Pharmacy', dist: '600 m', rating: '4.9', deal: '20% OFF + 15-Min Delivery', min: 'Zero delivery fee' },
+          { id: 'bz4', shop: 'Vastra Trendz Boutique', cat: 'Apparel', dist: '1.4 km', rating: '4.5', deal: 'Buy 2 Get 1 Free Ethnic & Casuals', min: 'Weekend Offer' }
+        ]
+      },
+
+      upload: {
+        files: [
+          { id: 1, name: 'Aadhaar_eKYC_Encrypted.pdf', size: '1.4 MB', status: 'Encrypted', progress: 100 },
+          { id: 2, name: 'Vehicle_RC_2026.png', size: '840 KB', status: 'Encrypted', progress: 100 },
+          { id: 3, name: 'Tax_Audit_FY26.xlsx', size: '2.8 MB', status: 'Synced', progress: 100 }
+        ]
+      },
+
+      health: {
+        steps: 8420,
+        stepGoal: 10000,
+        bpm: 72,
+        sleep: '7h 25m',
+        weekly: [
+          { day: 'Mon', steps: 6400 },
+          { day: 'Tue', steps: 9100 },
+          { day: 'Wed', steps: 7800 },
+          { day: 'Thu', steps: 10400 },
+          { day: 'Fri', steps: 8200 },
+          { day: 'Sat', steps: 9600 },
+          { day: 'Sun', steps: 8420 }
+        ],
+        selectedDay: 'Sun',
+        appointments: [
+          { doc: 'Dr. Priya Nair (Cardiology)', slot: 'Tomorrow, 10:30 AM' }
+        ]
+      },
+
+      bills: [
+        { id: 'bl1', type: 'Electricity', provider: 'Tata Power Delhi', billNo: 'TP-88412', due: '05 Dec', amount: 2450, paid: false },
+        { id: 'bl2', type: 'Water', provider: 'Jal Board Smart Meter', billNo: 'JB-19204', due: '07 Dec', amount: 480, paid: false },
+        { id: 'bl3', type: 'Mobile', provider: 'Jio Fiber / 5G Postpaid', billNo: 'JF-99102', due: '09 Dec', amount: 699, paid: false },
+        { id: 'bl4', type: 'Broadband', provider: 'Airtel Xstream 1Gbps', billNo: 'AX-55301', due: '02 Dec', amount: 1199, paid: true }
+      ]
+    };
+
+    const MODULES = [
+      { id: 'wallet', label: 'Wallet', icon: 'wallet', badge: '₹' },
+      { id: 'travel', label: 'Travel', icon: 'travel' },
+      { id: 'bank', label: 'Maharaza Bank', icon: 'bank', badge: 'PIN' },
+      { id: 'stocks', label: 'Stock Store', icon: 'stocks', badge: 'LIVE' },
+      { id: 'khata', label: 'Khata', icon: 'khata' },
+      { id: 'entertainment', label: 'Entertainment', icon: 'entertainment' },
+      { id: 'sport', label: 'Sport', icon: 'sport', badge: 'IND' },
+      { id: 'news', label: 'News', icon: 'news' },
+      { id: 'ecommerce', label: 'Ecommerce', icon: 'ecommerce' },
+      { id: 'food', label: 'Food', icon: 'food' },
+      { id: 'ride', label: 'Ride', icon: 'ride' },
+      { id: 'building', label: 'Building', icon: 'building' },
+      { id: 'delivery', label: 'Quick Delivery', icon: 'delivery', badge: 'OTP' },
+      { id: 'b2b', label: 'B2B', icon: 'b2b' },
+      { id: 'bazar', label: 'Bazar', icon: 'bazar' },
+      { id: 'upload', label: 'Upload', icon: 'upload' },
+      { id: 'health', label: 'Health', icon: 'health' },
+      { id: 'bills', label: 'Bills', icon: 'bills' }
+    ];
+
+    /* ============================================================
+       HELPERS: CURRENCY, TOAST, MODAL, NAVIGATION
+    ============================================================ */
+    const formatINR = (num) => {
+      return '₹' + Number(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    };
+
+    let toastTimer = null;
+    function showToast(msg, icon = '⚡') {
+      const root = document.getElementById('toast-root');
+      root.innerHTML = `<div class="toast-box"><span>${icon}</span><span>${msg}</span></div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2800);
+    }
+
+    function openModal(title, bodyHtml) {
+      SoundFX.play('tap');
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-sheet">
+            <div class="row" style="margin-bottom: 14px;">
+              <div class="hud-title" style="font-size:14px;">${title}</div>
+              <button class="icon-btn" onclick="closeModal()" aria-label="Close">✕</button>
+            </div>
+            ${bodyHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function closeModal() {
+      SoundFX.play('tap');
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function navigate(screenId) {
+      SoundFX.play('tap');
+      State.screen = screenId;
+      render();
+      const scroller = document.querySelector('.scroll-area');
+      if (scroller) scroller.scrollTop = 0;
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      if (SoundFX.enabled) SoundFX.play('success');
+      showToast(SoundFX.enabled ? 'Sci-Fi Audio Feedback Enabled' : 'Audio Muted', SoundFX.enabled ? '🔊' : '🔇');
+      render();
+    }
+
+    function renderModuleHeader(title, subtitle = '') {
+      return `
+        <header class="hud-header">
+          <button class="btn-back" onclick="navigate('dashboard')">
+            ${Icons.back} Back to Super App
+          </button>
+          <div style="text-align:right;">
+            <div class="hud-title" style="font-size:13.5px;">${title}</div>
+            ${subtitle ? `<div class="tech-label" style="font-size:10px;">${subtitle}</div>` : ''}
+          </div>
+        </header>
+      `;
+    }
+
+    /* ============================================================
+       SCREEN 1: SIGN UP / SIGN IN
+    ============================================================ */
+    function renderAuthScreen() {
+      const isSignUp = State.authMode === 'signup';
+      return `
+        <div class="auth-wrapper screen-enter">
+          <div style="text-align:center; margin-bottom: 22px;">
+            <div class="cyber-logo-ring">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00F0FF" stroke-width="1.8">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/>
+                <circle cx="12" cy="12" r="3" fill="#00F0FF"/>
+                <path d="M12 2v7M21 7l-6.4 3.7M3 7l6.4 3.7M12 22v-7"/>
+              </svg>
+            </div>
+            <div class="tech-label" style="color:var(--cyan);">NEXUS QUANTUM OS // v4.2</div>
+            <h1 class="font-display" style="font-size:26px; margin-top:4px; letter-spacing:2px;">
+              ${isSignUp ? 'Sign Up' : 'Sign In'}
+            </h1>
+            <p class="fs-12 text-muted mt-8">18 Integrated Life, Finance & Commerce Modules</p>
+          </div>
+
+          <form class="glass-card p-14 stack" onsubmit="handleAuthSubmit(event)">
+            ${isSignUp ? `
+              <div>
+                <label class="tech-label" style="display:block; margin-bottom:5px;">Full Name</label>
+                <input id="auth-name" class="cyber-input" type="text" placeholder="Aarav Verma" value="${State.user.name}" />
+              </div>
+            ` : ''}
+            <div>
+              <label class="tech-label" style="display:block; margin-bottom:5px;">Enter Email</label>
+              <input id="auth-email" class="cyber-input" type="email" required placeholder="Enter Email" value="${State.user.email}" />
+            </div>
+            <div>
+              <label class="tech-label" style="display:block; margin-bottom:5px;">Enter Password</label>
+              <input id="auth-pass" class="cyber-input" type="password" required placeholder="Enter Password" value="••••••••" />
+            </div>
+
+            <button type="submit" class="btn-cyan mt-8">
+              ${isSignUp ? 'Sign Up' : 'Sign In'}
+            </button>
+
+            <div class="row" style="gap:8px; margin: 2px 0;">
+              <div style="flex:1; height:1px; background:rgba(0,240,255,0.2);"></div>
+              <span class="tech-label" style="font-size:10px;">OR</span>
+              <div style="flex:1; height:1px; background:rgba(0,240,255,0.2);"></div>
+            </div>
+
+            <button type="button" class="google-btn" onclick="handleGoogleSignIn()">
+              <svg width="18" height="18" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.1-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/>
+                <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.3 7.4 24 12 24z"/>
+              </svg>
+              Sign in with Google
+            </button>
+          </form>
+
+          <div class="row mt-12" style="padding: 0 4px;">
+            <button class="fs-13 text-cyan fw-700" onclick="toggleAuthMode()">
+              ${isSignUp ? 'Already a member? Sign In' : 'New here? Create Sign Up'}
+            </button>
+            <button class="row-start fs-12 text-muted" style="gap:5px;" onclick="openSecurityModal()">
+              ${Icons.shield} Security & Privacy
+            </button>
+          </div>
+
+          <button class="btn-outline mt-12" onclick="enterSuperAppDirect()">
+            Enter Super App Directly →
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleAuthMode() {
+      SoundFX.play('tap');
+      State.authMode = State.authMode === 'signup' ? 'signin' : 'signup';
+      render();
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const emailEl = document.getElementById('auth-email');
+      const nameEl = document.getElementById('auth-name');
+      if (emailEl && emailEl.value.trim()) State.user.email = emailEl.value.trim();
+      if (nameEl && nameEl.value.trim()) State.user.name = nameEl.value.trim();
+      State.user.signedIn = true;
+      SoundFX.play('success');
+      showToast(`Welcome to NEXUS Super App, ${State.user.name}!`, '🚀');
+      navigate('dashboard');
+    }
+
+    function handleGoogleSignIn() {
+      SoundFX.play('success');
+      State.user.signedIn = true;
+      showToast('Authenticated via Google Quantum OAuth', '✓');
+      navigate('dashboard');
+    }
+
+    function enterSuperAppDirect() {
+      SoundFX.play('success');
+      State.user.signedIn = true;
+      showToast('Direct Neural Bridge Connected', '⚡');
+      navigate('dashboard');
+    }
+
+    function openSecurityModal() {
+      openModal('SECURITY & PRIVACY', `
+        <div class="stack fs-13">
+          <div class="glass-card p-14">
+            <div class="text-cyan fw-700">256-Bit Quantum-Grade Encryption</div>
+            <p class="text-muted mt-8">All Wallet, Maharaza Bank, Digital Khata, and Content Locker payloads are encrypted end-to-end using zero-knowledge keys stored on your device.</p>
+          </div>
+          <div class="glass-card p-14">
+            <div class="text-green fw-700">India DPDP Act Compliant</div>
+            <p class="text-muted mt-8">Biometric unlock tokens never leave your local hardware enclave. You retain full control over permissions and telemetry.</p>
+          </div>
+          <button class="btn-cyan" onclick="closeModal()">Acknowledge & Close</button>
+        </div>
+      `);
+    }
+
+    /* ============================================================
+       SCREEN 2: MAIN SUPER APP DASHBOARD
+    ============================================================ */
+    function renderDashboard() {
+      const q = State.dashboardSearch.trim().toLowerCase();
+      const filtered = MODULES.filter(m => m.label.toLowerCase().includes(q));
+      const unpaidBills = State.bills.filter(b => !b.paid).length;
+
+      return `
+        <header class="hud-header">
+          <div>
+            <div class="hud-title">SUPER APP</div>
+            <div class="tech-label" style="font-size:10px;">${State.user.name} • CYBER GRID ONLINE</div>
+          </div>
+          <div class="row-start" style="gap:7px;">
+            <button class="badge badge-cyan" style="padding:5px 9px;" onclick="navigate('wallet')">
+              ${formatINR(State.wallet.balance)}
+            </button>
+            <button class="icon-btn" onclick="toggleSound()" title="Toggle Sound">
+              ${SoundFX.enabled ? Icons.soundOn : Icons.soundOff}
+            </button>
+            <button class="icon-btn" onclick="signOutApp()" title="Sign Out">
+              ${Icons.logout}
+            </button>
+          </div>
+        </header>
+
+        <div class="scroll-area screen-enter">
+          <!-- Hero Mini Telemetry Banner -->
+          <div class="glass-card p-14" style="margin-bottom:14px; background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(6, 20, 48, 0.85));">
+            <div class="row">
+              <div>
+                <div class="tech-label" style="color:var(--cyan);">SUPER ECOSYSTEM</div>
+                <div class="fs-14 fw-700 mt-8" style="margin-top:3px;">18 Active Modules Ready</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge ${unpaidBills > 0 ? 'badge-amber' : 'badge-green'}" style="cursor:pointer;" onclick="navigate('bills')">
+                  ${unpaidBills > 0 ? `${unpaidBills} Bills Due` : 'All Bills Paid'}
+                </span>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <input class="cyber-input" style="padding:9px 12px; font-size:13px;"
+                placeholder="Quick search modules (e.g., Bank, Ride, Khata...)"
+                value="${State.dashboardSearch}"
+                oninput="State.dashboardSearch=this.value; render();" />
+            </div>
+          </div>
+
+          <!-- 18 Module Interactive Grid -->
+          <div class="module-grid">
+            ${filtered.map(m => `
+              <button class="module-tile" onclick="navigate('${m.id}')">
+                ${m.badge ? `<span class="tile-badge">${m.badge}</span>` : ''}
+                <div class="tile-icon-box">${Icons[m.icon]}</div>
+                <div class="tile-label">${m.label}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          ${filtered.length === 0 ? `<div class="glass-card p-14 mt-12 text-muted fs-13" style="text-align:center;">No modules matching "${State.dashboardSearch}"</div>` : ''}
+        </div>
+      `;
+    }
+
+    function signOutApp() {
+      SoundFX.play('tap');
+      State.user.signedIn = false;
+      State.bank.unlocked = false;
+      navigate('auth');
+      showToast('Signed out securely', '🔒');
+    }
+
+    /* ============================================================
+       MODULE 1: SUPER WALLET
+    ============================================================ */
+    function renderWallet() {
+      return `
+        ${renderModuleHeader('SUPER WALLET', 'Instant UPI & Cashback Core')}
+        <div class="scroll-area screen-enter stack">
+          <div class="glass-card p-14" style="background:linear-gradient(145deg, rgba(0,240,255,0.18), rgba(5,16,40,0.9));">
+            <div class="tech-label">AVAILABLE SUPER BALANCE</div>
+            <div class="font-display fs-24 text-cyan mt-8" style="margin-top:4px;">${formatINR(State.wallet.balance)}</div>
+            <div class="grid-2 mt-12">
+              <button class="btn-cyan" style="padding:10px;" onclick="openAddMoneyModal()">+ Add Money</button>
+              <button class="btn-outline" onclick="openScanPayModal()">Scan & Pay</button>
+            </div>
+          </div>
+
+          <div class="tech-label">RECENT CREDITS & DEBITS</div>
+          <div class="stack" style="gap:8px;">
+            ${State.wallet.transactions.map(t => `
+              <div class="glass-card p-14 row">
+                <div>
+                  <div class="fs-13 fw-700">${t.title}</div>
+                  <div class="fs-12 text-muted">${t.time}</div>
+                </div>
+                <div class="fw-700 fs-14 ${t.type === 'credit' ? 'text-green' : 'text-red'}">
+                  ${t.type === 'credit' ? '+' : '-'}${formatINR(t.amount)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="tech-label mt-8">EXCLUSIVE OFFERS</div>
+          <div class="stack" style="gap:8px;">
+            ${State.wallet.offers.map(o => `
+              <div class="glass-card p-14 row" style="border-color: rgba(0,255,163,0.35);">
+                <div>
+                  <span class="badge badge-green">${o.code}</span>
+                  <div class="fs-13 fw-700 mt-8" style="margin-top:6px;">${o.title}</div>
+                  <div class="fs-12 text-muted">${o.desc}</div>
+                </div>
+                <button class="btn-outline" onclick="showToast('Promo ${o.code} copied & activated!', '🎁')">Apply</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddMoneyModal() {
+      openModal('ADD MONEY TO WALLET', `
+        <div class="stack">
+          <div class="grid-2">
+            ${[500, 1000, 2000, 5000].map(amt => `
+              <button class="btn-outline" onclick="document.getElementById('add-amt').value=${amt}">${formatINR(amt)}</button>
+            `).join('')}
+          </div>
+          <input id="add-amt" class="cyber-input" type="number" min="10" value="1000" placeholder="Enter amount in ₹" />
+          <button class="btn-cyan" onclick="confirmAddMoney()">Proceed via Maharaza UPI</button>
+        </div>
+      `);
+    }
+
+    function confirmAddMoney() {
+      const val = Number(document.getElementById('add-amt').value);
+      if (!val || val <= 0) return showToast('Enter valid amount', '⚠️');
+      State.wallet.balance += val;
+      State.wallet.transactions.unshift({ id: Date.now(), title: 'Added via Maharaza UPI', time: 'Just now', amount: val, type: 'credit' });
+      SoundFX.play('success');
+      closeModal();
+      showToast(`${formatINR(val)} added to Super Wallet!`, '💎');
+      render();
+    }
+
+    function openScanPayModal() {
+      openModal('SCAN & PAY // QUANTUM QR', `
+        <div class="stack" style="text-align:center;">
+          <div style="margin: 0 auto; width:170px; height:170px; border:2px solid var(--cyan); border-radius:18px; display:flex; align-items:center; justify-content:center; background:rgba(0,240,255,0.06); position:relative;">
+            <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#00F0FF" stroke-width="1.5">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14v7M14 21h3"/>
+            </svg>
+          </div>
+          <div class="fs-12 text-muted">Align merchant QR inside the cyber reticle</div>
+          <input id="scan-merchant" class="cyber-input" value="Metro Cyber Cafe" placeholder="Merchant Name" />
+          <input id="scan-amt" class="cyber-input" type="number" value="250" placeholder="Amount ₹" />
+          <button class="btn-cyan" onclick="confirmScanPay()">Pay Instant</button>
+        </div>
+      `);
+    }
+
+    function confirmScanPay() {
+      const m = document.getElementById('scan-merchant').value || 'Merchant';
+      const amt = Number(document.getElementById('scan-amt').value);
+      if (!amt || amt <= 0) return showToast('Invalid amount', '⚠️');
+      if (amt > State.wallet.balance) return showToast('Insufficient wallet balance', '⚠️');
+      State.wallet.balance -= amt;
+      State.wallet.transactions.unshift({ id: Date.now(), title: `QR Pay - ${m}`, time: 'Just now', amount: amt, type: 'debit' });
+      SoundFX.play('success');
+      closeModal();
+      showToast(`Paid ${formatINR(amt)} to ${m}`, '✓');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 2: TRAVEL WORLD
+    ============================================================ */
+    function renderTravel() {
+      const t = State.travel;
+      const items = t.listings[t.tab];
+      return `
+        ${renderModuleHeader('TRAVEL WORLD', 'Flights • Hotels • Trains')}
+        <div class="scroll-area screen-enter stack">
+          <div class="tab-row">
+            ${['Flights', 'Hotels', 'Trains'].map(tab => `
+              <button class="tab-pill ${t.tab === tab ? 'active' : ''}" onclick="State.travel.tab='${tab}'; SoundFX.play('tap'); render();">${tab}</button>
+            `).join('')}
+          </div>
+
+          <div class="glass-card p-14 stack">
+            <div class="grid-2">
+              <div>
+                <div class="tech-label" style="font-size:10px;">FROM</div>
+                <input class="cyber-input mt-8" style="margin-top:4px; padding:9px;" value="${t.from}" oninput="State.travel.from=this.value" />
+              </div>
+              <div>
+                <div class="tech-label" style="font-size:10px;">TO</div>
+                <input class="cyber-input mt-8" style="margin-top:4px; padding:9px;" value="${t.to}" oninput="State.travel.to=this.value" />
+              </div>
+            </div>
+            <div class="row">
+              <input class="cyber-input" type="date" style="padding:9px;" value="${t.date}" onchange="State.travel.date=this.value" />
+              <button class="btn-cyan" style="width:auto; padding:10px 16px;" onclick="State.travel.searchTriggered=true; SoundFX.play('success'); showToast('Updated ${t.tab} results for ${t.to}', '✈️'); render();">Search</button>
+            </div>
+          </div>
+
+          <div class="tech-label">AVAILABLE ${t.tab.toUpperCase()} (${t.date})</div>
+          <div class="stack" style="gap:9px;">
+            ${items.map(item => `
+              <div class="glass-card p-14 row">
+                <div>
+                  <div class="fs-14 fw-700">${item.carrier} <span class="badge badge-cyan">${item.code}</span></div>
+                  <div class="fs-12 text-cyan mt-8" style="margin-top:3px;">${item.route} • ${item.time}</div>
+                  <div class="fs-12 text-muted">${item.dur}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="font-display fs-14 text-green">${formatINR(item.price)}</div>
+                  <button class="btn-outline mt-8" style="padding:6px 12px;" onclick="bookTravelItem('${item.carrier}', ${item.price})">Book</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="tech-label mt-8">HOLIDAY PACKAGES & DESTINATIONS</div>
+          <div class="h-scroll">
+            ${t.packages.map(p => `
+              <div class="glass-card p-14" style="min-width:190px;">
+                <span class="badge badge-amber">${p.tag}</span>
+                <div class="fs-14 fw-700 mt-8">${p.name}</div>
+                <div class="fs-12 text-muted">${p.days} • All Inclusive</div>
+                <div class="row mt-12">
+                  <span class="text-cyan fw-700">${formatINR(p.price)}</span>
+                  <button class="btn-outline" style="padding:5px 10px;" onclick="bookTravelItem('${p.name}', ${p.price})">Explore</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function bookTravelItem(name, price) {
+      openModal('CONFIRM TRAVEL BOOKING', `
+        <div class="stack">
+          <div class="glass-card p-14">
+            <div class="fs-14 fw-700">${name}</div>
+            <div class="fs-12 text-muted mt-8">Route: ${State.travel.from} → ${State.travel.to}</div>
+            <div class="fs-12 text-muted">Travel Date: ${State.travel.date}</div>
+            <div class="fs-18 text-cyan font-display mt-12">${formatINR(price)}</div>
+          </div>
+          <button class="btn-cyan" onclick="closeModal(); SoundFX.play('success'); showToast('E-Ticket booked for ${name}!', '🎫');">Confirm & Generate E-Ticket</button>
+        </div>
+      `);
+    }
+
+    /* ============================================================
+       MODULE 3: MAHARAZA BANK
+    ============================================================ */
+    function renderBank() {
+      const b = State.bank;
+      if (!b.unlocked) {
+        return `
+          ${renderModuleHeader('MAHARAZA BANK', 'Biometric & PIN Vault')}
+          <div class="scroll-area screen-enter" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="glass-card p-14 stack" style="text-align:center;">
+              <div class="cyber-logo-ring" style="width:62px; height:62px;">${Icons.bank}</div>
+              <div class="font-display fs-18 text-cyan">VAULT LOCKED</div>
+              <div class="fs-12 text-muted">Enter 4-Digit MPIN (Demo PIN: <strong class="text-cyan">1234</strong>) or use Biometric</div>
+              <input id="bank-pin" class="cyber-input" style="text-align:center; font-size:20px; letter-spacing:8px;" type="password" maxlength="4" placeholder="••••" value="${b.pinInput}" />
+              <button class="btn-cyan" onclick="unlockBankWithPin()">Unlock with PIN</button>
+              <button class="btn-outline" onclick="unlockBankBiometric()">⚡ Biometric Fingerprint / Face Unlock</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        ${renderModuleHeader('MAHARAZA BANK', b.accountNo)}
+        <div class="scroll-area screen-enter stack">
+          <div class="glass-card p-14" style="background:linear-gradient(135deg, rgba(0,240,255,0.16), rgba(4,12,30,0.92));">
+            <div class="row">
+              <span class="tech-label">SAVINGS ACCOUNT BALANCE</span>
+              <button class="badge badge-red" onclick="State.bank.unlocked=false; SoundFX.play('tap'); render();">🔒 Lock</button>
+            </div>
+            <div class="font-display fs-24 text-cyan mt-8">${formatINR(b.balance)}</div>
+            <div class="fs-12 text-muted" style="margin-top:4px;">UPI: ${b.upiId}</div>
+            <div class="grid-2 mt-12">
+              <button class="btn-cyan" style="padding:10px;" onclick="openBankSendModal()">Send Money</button>
+              <button class="btn-outline" onclick="openBankReceiveModal()">Receive Money</button>
+            </div>
+          </div>
+
+          <!-- Manage Cards -->
+          <div class="glass-card p-14 stack">
+            <div class="row">
+              <div>
+                <div class="tech-label">MAHARAZA PLATINUM DEBIT CARD</div>
+                <div class="fs-14 fw-700 mt-8" style="margin-top:4px;">4591 •••• •••• 8824</div>
+              </div>
+              <span class="badge ${b.cardFrozen ? 'badge-red' : 'badge-green'}">${b.cardFrozen ? 'FROZEN' : 'ACTIVE'}</span>
+            </div>
+            <div class="row">
+              <span class="fs-12 text-muted">Daily Limit: ${formatINR(b.cardLimit)}</span>
+              <button class="btn-outline" style="padding:5px 10px;" onclick="State.bank.cardFrozen=!State.bank.cardFrozen; SoundFX.play('tap'); showToast(State.bank.cardFrozen?'Card Frozen':'Card Unfrozen'); render();">
+                ${b.cardFrozen ? 'Unfreeze Card' : 'Freeze Card'}
+              </button>
+            </div>
+            <input type="range" min="10000" max="200000" step="10000" value="${b.cardLimit}"
+              oninput="State.bank.cardLimit=Number(this.value); render();"
+              style="accent-color: var(--cyan); width:100%;" />
+          </div>
+
+          <div class="tech-label">TRANSACTION HISTORY</div>
+          <div class="stack" style="gap:8px;">
+            ${b.txns.map(tx => `
+              <div class="glass-card p-14 row">
+                <div>
+                  <div class="fs-13 fw-700">${tx.title}</div>
+                  <div class="fs-12 text-muted">${tx.date}</div>
+                </div>
+                <div class="fw-700 fs-13 ${tx.type === 'credit' ? 'text-green' : 'text-red'}">
+                  ${tx.type === 'credit' ? '+' : '-'}${formatINR(tx.amount)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function unlockBankWithPin() {
+      const val = document.getElementById('bank-pin').value;
+      if (val === '1234') {
+        State.bank.unlocked = true;
+        SoundFX.play('success');
+        showToast('Maharaza Bank Unlocked', '🔓');
+        render();
+      } else {
+        SoundFX.play('error');
+        showToast('Incorrect PIN. Use 1234', '❌');
+      }
+    }
+
+    function unlockBankBiometric() {
+      SoundFX.play('success');
+      State.bank.unlocked = true;
+      showToast('Biometric Signature Verified', '🛡️');
+      render();
+    }
+
+    function openBankSendModal() {
+      openModal('SEND MONEY // IMPS / UPI', `
+        <div class="stack">
+          <input id="bank-to" class="cyber-input" placeholder="Recipient UPI or Account" value="rahul.k@upi" />
+          <input id="bank-amt" class="cyber-input" type="number" placeholder="Amount ₹" value="1500" />
+          <button class="btn-cyan" onclick="confirmBankSend()">Transfer Securely</button>
+        </div>
+      `);
+    }
+
+    function confirmBankSend() {
+      const to = document.getElementById('bank-to').value || 'Recipient';
+      const amt = Number(document.getElementById('bank-amt').value);
+      if (!amt || amt <= 0 || amt > State.bank.balance) return showToast('Invalid or insufficient funds', '⚠️');
+      State.bank.balance -= amt;
+      State.bank.txns.unshift({ title: `Transfer to ${to}`, date: 'Just now', amount: amt, type: 'debit' });
+      SoundFX.play('success');
+      closeModal();
+      showToast(`Sent ${formatINR(amt)} to ${to}`, '✓');
+      render();
+    }
+
+    function openBankReceiveModal() {
+      openModal('RECEIVE MONEY', `
+        <div class="stack" style="text-align:center;">
+          <div class="glass-card p-14">
+            <div class="tech-label">YOUR MAHARAZA UPI ID</div>
+            <div class="fs-14 text-cyan fw-700 mt-8">${State.bank.upiId}</div>
+          </div>
+          <button class="btn-cyan" onclick="closeModal(); showToast('UPI ID copied to clipboard!', '📋')">Copy UPI ID</button>
+        </div>
+      `);
+    }
+
+    /* ============================================================
+       MODULE 4: STOCK STORE
+    ============================================================ */
+    function renderStocks() {
+      const s = State.stocks;
+      const pts = s.series[s.timeframe];
+      const min = Math.min(...pts) - 80;
+      const max = Math.max(...pts) + 80;
+      const svgPts = pts.map((v, i) => {
+        const x = (i / (pts.length - 1)) * 320;
+        const y = 110 - ((v - min) / (max - min)) * 95;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+      return `
+        ${renderModuleHeader('STOCK STORE', 'NSE / BSE Live Terminal')}
+        <div class="scroll-area screen-enter stack">
+          <div class="glass-card p-14">
+            <div class="row">
+              <div>
+                <div class="tech-label">NIFTY 50 INDEX</div>
+                <div class="font-display fs-24 text-cyan">${s.niftyPrice.toLocaleString('en-IN')}</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge badge-green">${s.niftyChange}</span>
+                <div class="mt-8">
+                  <button class="btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="tickNifty()">⟳ Live Tick</button>
+                </div>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 320 120" style="width:100%; height:115px; margin-top:10px;">
+              <defs>
+                <linearGradient id="stkArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#00F0FF" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <polygon points="0,120 ${svgPts} 320,120" fill="url(#stkArea)" />
+              <polyline points="${svgPts}" fill="none" stroke="#00F0FF" stroke-width="2.5" />
+            </svg>
+
+            <div class="tab-row mt-8">
+              ${['1D', '1W', '1M', '1Y'].map(tf => `
+                <button class="tab-pill ${s.timeframe === tf ? 'active' : ''}" onclick="State.stocks.timeframe='${tf}'; SoundFX.play('tap'); render();">${tf}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="tech-label">WATCHLIST & HOLDINGS</div>
+          <div class="stack" style="gap:9px;">
+            ${s.watchlist.map((st, idx) => `
+              <div class="glass-card p-14">
+                <div class="row">
+                  <div>
+                    <div class="fs-14 fw-700">${st.sym} <span class="badge badge-cyan">${st.qty} Shares</span></div>
+                    <div class="fs-12 text-muted">${st.name}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="fw-700 fs-14">${formatINR(st.price)}</div>
+                    <div class="fs-12 ${st.change >= 0 ? 'text-green' : 'text-red'}">${st.change >= 0 ? '+' : ''}${st.change}%</div>
+                  </div>
+                </div>
+                <div class="grid-2 mt-12">
+                  <button class="btn-outline" style="border-color:var(--green); color:var(--green);" onclick="openTradeModal(${idx}, 'BUY')">BUY</button>
+                  <button class="btn-outline" style="border-color:var(--red); color:var(--red);" onclick="openTradeModal(${idx}, 'SELL')">SELL</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function tickNifty() {
+      const delta = (Math.random() - 0.42) * 35;
+      State.stocks.niftyPrice = Number((State.stocks.niftyPrice + delta).toFixed(2));
+      const arr = State.stocks.series[State.stocks.timeframe];
+      arr[arr.length - 1] = State.stocks.niftyPrice;
+      SoundFX.play('tap');
+      render();
+    }
+
+    function openTradeModal(idx, side) {
+      const st = State.stocks.watchlist[idx];
+      openModal(`${side} ${st.sym}`, `
+        <div class="stack">
+          <div class="glass-card p-14 row">
+            <span>Market Price</span>
+            <strong class="text-cyan">${formatINR(st.price)}</strong>
+          </div>
+          <input id="trade-qty" class="cyber-input" type="number" min="1" value="1" placeholder="Quantity" />
+          <button class="btn-cyan" onclick="executeTrade(${idx}, '${side}')">Confirm ${side} Order</button>
+        </div>
+      `);
+    }
+
+    function executeTrade(idx, side) {
+      const qty = Number(document.getElementById('trade-qty').value);
+      const st = State.stocks.watchlist[idx];
+      if (!qty || qty <= 0) return showToast('Enter valid quantity', '⚠️');
+      if (side === 'SELL' && qty > st.qty) return showToast(`Only ${st.qty} shares held`, '⚠️');
+      st.qty = side === 'BUY' ? st.qty + qty : st.qty - qty;
+      SoundFX.play('success');
+      closeModal();
+      showToast(`${side} ${qty} ${st.sym} executed at ${formatINR(st.price)}`, '📈');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 5: DIGITAL KHATA
+    ============================================================ */
+    function renderKhata() {
+      const receivable = State.khata.entries.filter(e => e.type === 'give').reduce((a, b) => a + b.amount, 0);
+      const payable = State.khata.entries.filter(e => e.type === 'got').reduce((a, b) => a + b.amount, 0);
+      return `
+        ${renderModuleHeader('DIGITAL KHATA', 'Smart Ledger & Udhar Book')}
+        <div class="scroll-area screen-enter stack">
+          <div class="grid-2">
+            <div class="glass-card p-14" style="border-color:rgba(0,255,163,0.4);">
+              <div class="tech-label">TOTAL RECEIVABLE</div>
+              <div class="font-display fs-18 text-green mt-8">${formatINR(receivable)}</div>
+              <div class="fs-12 text-muted">You will get</div>
+            </div>
+            <div class="glass-card p-14" style="border-color:rgba(255,59,107,0.4);">
+              <div class="tech-label">TOTAL PAYABLE</div>
+              <div class="font-display fs-18 text-red mt-8">${formatINR(payable)}</div>
+              <div class="fs-12 text-muted">You owe</div>
+            </div>
+          </div>
+
+          <button class="btn-cyan" onclick="openKhataModal()">+ Add New Khata Entry</button>
+
+          <div class="tech-label">CHRONOLOGICAL ENTRIES</div>
+          <div class="stack" style="gap:8px;">
+            ${State.khata.entries.map(e => `
+              <div class="glass-card p-14 row">
+                <div>
+                  <div class="fs-13 fw-700">${e.party}</div>
+                  <div class="fs-12 text-muted">${e.note} • ${e.date}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="fw-700 fs-14 ${e.type === 'give' ? 'text-green' : 'text-red'}">${formatINR(e.amount)}</div>
+                  <span class="badge ${e.type === 'give' ? 'badge-green' : 'badge-red'}">${e.type === 'give' ? 'You Gave' : 'You Got'}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openKhataModal() {
+      openModal('ADD KHATA ENTRY', `
+        <div class="stack">
+          <input id="kh-party" class="cyber-input" placeholder="Customer / Party Name" />
+          <input id="kh-amt" class="cyber-input" type="number" placeholder="Amount ₹" />
+          <select id="kh-type" class="cyber-select">
+            <option value="give">You Gave (Receivable)</option>
+            <option value="got">You Got (Payable / Received)</option>
+          </select>
+          <input id="kh-note" class="cyber-input" placeholder="Item / Note (optional)" />
+          <button class="btn-cyan" onclick="saveKhataEntry()">Save Entry</button>
+        </div>
+      `);
+    }
+
+    function saveKhataEntry() {
+      const party = document.getElementById('kh-party').value.trim();
+      const amt = Number(document.getElementById('kh-amt').value);
+      const type = document.getElementById('kh-type').value;
+      const note = document.getElementById('kh-note').value.trim() || 'Ledger entry';
+      if (!party || !amt || amt <= 0) return showToast('Please enter party name & amount', '⚠️');
+      State.khata.entries.unshift({ id: Date.now(), party, amount: amt, type, date: 'Just now', note });
+      SoundFX.play('success');
+      closeModal();
+      showToast('Khata ledger updated!', '📒');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 6: ENTERTAINMENT HUB
+    ============================================================ */
+    function renderEntertainment() {
+      const ent = State.entertainment;
+      return `
+        ${renderModuleHeader('ENTERTAINMENT HUB', '4K Sci-Fi & Originals')}
+        <div class="scroll-area screen-enter stack">
+          <div class="glass-card p-14" style="background:linear-gradient(150deg, rgba(0,240,255,0.22), rgba(11,37,77,0.9)); border-color:var(--cyan);">
+            <span class="badge badge-cyan">FEATURED PREMIERE</span>
+            <div class="font-display fs-24 mt-8">${ent.featured.title}</div>
+            <div class="fs-12 text-cyan">${ent.featured.genre}</div>
+            <p class="fs-12 text-muted mt-8">${ent.featured.desc}</p>
+            <button class="btn-cyan mt-12" onclick="playMediaModal('${ent.featured.title}')">▶ Watch Now</button>
+          </div>
+
+          ${ent.rows.map(r => `
+            <div class="stack" style="gap:8px;">
+              <div class="tech-label">${r.title}</div>
+              <div class="h-scroll">
+                ${r.items.map(item => `
+                  <div class="glass-card p-14" style="min-width:155px; cursor:pointer;" onclick="playMediaModal('${item.title}')">
+                    <div style="height:68px; border-radius:10px; background:linear-gradient(135deg, ${item.color}33, #040B1A); border:1px solid ${item.color}66; display:flex; align-items:center; justify-content:center; margin-bottom:8px;">
+                      <span style="font-size:22px;">▶</span>
+                    </div>
+                    <div class="fs-13 fw-700">${item.title}</div>
+                    <div class="fs-12 text-muted">${item.tag}</div>
+                    ${item.progress ? `<div class="progress-track mt-8"><div class="progress-fill" style="width:${item.progress}%"></div></div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function playMediaModal(title) {
+      openModal(`STREAMING // ${title}`, `
+        <div class="stack" style="text-align:center;">
+          <div style="height:170px; border-radius:14px; background:radial-gradient(circle, rgba(0,240,255,0.25), #020814); border:1px solid var(--cyan); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <div class="font-display text-cyan fs-18">▶ PLAYING 4K HDR</div>
+            <div class="fs-12 text-muted mt-8">${title} • Dolby Atmos Active</div>
+          </div>
+          <button class="btn-outline" onclick="closeModal()">Minimize Player</button>
+        </div>
+      `);
+    }
+
+    /* ============================================================
+       MODULE 7: SPORTS ARENA
+    ============================================================ */
+    function renderSport() {
+      const sp = State.sport;
+      return `
+        ${renderModuleHeader('SPORTS ARENA', 'Live Scores & Matchday')}
+        <div class="scroll-area screen-enter stack">
+          <div class="glass-card p-14" style="border-color:var(--green);">
+            <div class="row">
+              <span class="badge badge-red">● LIVE NOW</span>
+              <button class="btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="updateLiveScore()">⟳ Ball Update</button>
+            </div>
+            <div class="fs-12 text-muted mt-8">${sp.live.series}</div>
+            <div class="row mt-12">
+              <div>
+                <div class="font-display fs-24 text-cyan">${sp.live.teamA} ${sp.live.runs}/${sp.live.wickets}</div>
+                <div class="fs-12 text-muted">Overs: ${sp.live.overs} • Target: ${sp.live.target}</div>
+              </div>
+              <div class="fs-12 text-green" style="text-align:right;">
+                <div>${sp.live.striker}</div>
+                <div>${sp.live.nonStriker}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tech-label">MATCH SCHEDULE</div>
+          <div class="stack" style="gap:8px;">
+            ${sp.schedule.map(m => {
+              const rem = sp.reminded.includes(m.id);
+              return `
+                <div class="glass-card p-14 row">
+                  <div>
+                    <span class="badge badge-cyan">${m.sport}</span>
+                    <div class="fs-13 fw-700 mt-8" style="margin-top:5px;">${m.match}</div>
+                    <div class="fs-12 text-muted">${m.venue}</div>
+                  </div>
+                  <button class="btn-outline" style="padding:6px 10px;" onclick="toggleSportRemind('${m.id}')">${rem ? '✓ Set' : 'Remind'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="tech-label">TOP STORIES</div>
+          ${sp.stories.map(st => `
+            <div class="glass-card p-14">
+              <div class="fs-13 fw-700">${st.title}</div>
+              <div class="fs-12 text-muted mt-8">${st.time}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function updateLiveScore() {
+      const add = [1, 4, 6, 2][Math.floor(Math.random() * 4)];
+      State.sport.live.runs += add;
+      SoundFX.play('success');
+      showToast(`Boundary / Run scored: +${add}!`, '🏏');
+      render();
+    }
+
+    function toggleSportRemind(id) {
+      const i = State.sport.reminded.indexOf(id);
+      if (i > -1) State.sport.reminded.splice(i, 1);
+      else State.sport.reminded.push(id);
+      SoundFX.play('tap');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 8: GLOBAL CHRONICLE (NEWS)
+    ============================================================ */
+    function renderNews() {
+      const n = State.news;
+      const cats = ['Trending', 'India', 'World', 'Tech'];
+      const list = n.category === 'Trending' ? n.articles : n.articles.filter(a => a.cat === n.category);
+      const top = list[0] || n.articles[0];
+
+      return `
+        ${renderModuleHeader('GLOBAL CHRONICLE', 'Real-Time Intelligence Feed')}
+        <div class="scroll-area screen-enter stack">
+          <div class="tab-row">
+            ${cats.map(c => `
+              <button class="tab-pill ${n.category === c ? 'active' : ''}" onclick="State.news.category='${c}'; SoundFX.play('tap'); render();">${c}</button>
+            `).join('')}
+          </div>
+
+          <div class="glass-card p-14" style="background:linear-gradient(155deg, rgba(0,240,255,0.16), rgba(4,12,30,0.9));">
+            <span class="badge badge-cyan">TOP STORY • ${top.cat}</span>
+            <div class="fs-14 fw-700 mt-8">${top.title}</div>
+            <p class="fs-12 text-muted mt-8">${top.summary}</p>
+            <div class="fs-12 text-cyan mt-8">${top.source} • ${top.time}</div>
+          </div>
+
+          <div class="tech-label">${n.category.toUpperCase()} FEED</div>
+          <div class="stack" style="gap:9px;">
+            ${list.map(art => {
+              const saved = n.bookmarks.includes(art.id);
+              return `
+                <div class="glass-card p-14">
+                  <div class="row">
+                    <span class="badge badge-cyan">${art.cat}</span>
+                    <button class="fs-12 text-cyan" onclick="toggleNewsBookmark('${art.id}')">${saved ? '★ Saved' : '☆ Save'}</button>
+                  </div>
+                  <div class="fs-13 fw-700 mt-8">${art.title}</div>
+                  <div class="fs-12 text-muted mt-8">${art.summary}</div>
+                  <div class="fs-12 text-muted mt-8" style="color:#6FA4D8;">${art.source} • ${art.time}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleNewsBookmark(id) {
+      const idx = State.news.bookmarks.indexOf(id);
+      if (idx > -1) State.news.bookmarks.splice(idx, 1);
+      else State.news.bookmarks.push(id);
+      SoundFX.play('tap');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 9: ECOMMERCE STORE
+    ============================================================ */
+    function renderEcommerce() {
+      const ec = State.ecommerce;
+      const cats = ['All', 'Electronics', 'Fashion', 'Home Decor', 'Groceries'];
+      const cartCount = ec.cart.reduce((s, i) => s + i.qty, 0);
+      const q = ec.search.trim().toLowerCase();
+      const filtered = ec.products.filter(p => (ec.category === 'All' || p.cat === ec.category) && p.name.toLowerCase().includes(q));
+
+      return `
+        ${renderModuleHeader('ECOMMERCE STORE', `${cartCount} items in cart`)}
+        <div class="scroll-area screen-enter stack">
+          <div class="row">
+            <input class="cyber-input" style="padding:9px 12px;" placeholder="Search gadgets, fashion..." value="${ec.search}" oninput="State.ecommerce.search=this.value; render();" />
+            <button class="btn-cyan" style="width:auto; padding:10px 14px;" onclick="openCartModal()">🛒 (${cartCount})</button>
+          </div>
+
+          <div class="tab-row">
+            ${cats.map(c => `
+              <button class="tab-pill ${ec.category === c ? 'active' : ''}" onclick="State.ecommerce.category='${c}'; SoundFX.play('tap'); render();">${c}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid-2">
+            ${filtered.map(p => `
+              <div class="glass-card p-14 stack" style="gap:7px;">
+                <div style="height:64px; border-radius:10px; background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.2); display:flex; align-items:center; justify-content:center; color:var(--cyan);">
+                  ${Icons.ecommerce}
+                </div>
+                <span class="badge badge-cyan" style="align-self:flex-start;">${p.tag}</span>
+                <div class="fs-13 fw-700" style="line-height:1.25;">${p.name}</div>
+                <div class="row">
+                  <span class="text-green fw-700 fs-14">${formatINR(p.price)}</span>
+                  <span class="fs-12 text-muted">★ ${p.rating}</span>
+                </div>
+                <button class="btn-outline" style="width:100%; padding:7px;" onclick="addToCart('${p.id}')">+ Add to Cart</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addToCart(id) {
+      const p = State.ecommerce.products.find(x => x.id === id);
+      const ex = State.ecommerce.cart.find(x => x.id === id);
+      if (ex) ex.qty += 1;
+      else State.ecommerce.cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      SoundFX.play('success');
+      showToast(`${p.name} added to cart`, '🛒');
+      render();
+    }
+
+    function openCartModal() {
+      const cart = State.ecommerce.cart;
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      openModal('YOUR CART & CHECKOUT', cart.length === 0 ? `<div class="fs-13 text-muted">Your cart is empty.</div>` : `
+        <div class="stack">
+          ${cart.map((c, idx) => `
+            <div class="glass-card p-14 row">
+              <div>
+                <div class="fs-13 fw-700">${c.name}</div>
+                <div class="fs-12 text-cyan">${formatINR(c.price)} × ${c.qty}</div>
+              </div>
+              <div class="row-start" style="gap:6px;">
+                <button class="icon-btn" onclick="updateCartQty(${idx}, -1)">-</button>
+                <button class="icon-btn" onclick="updateCartQty(${idx}, 1)">+</button>
+              </div>
+            </div>
+          `).join('')}
+          <div class="row p-14 glass-card">
+            <span class="fw-700">Total Payable</span>
+            <span class="font-display fs-18 text-cyan">${formatINR(total)}</span>
+          </div>
+          <button class="btn-cyan" onclick="checkoutCart(${total})">Checkout via Super Wallet</button>
+        </div>
+      `);
+    }
+
+    function updateCartQty(idx, delta) {
+      const item = State.ecommerce.cart[idx];
+      item.qty += delta;
+      if (item.qty <= 0) State.ecommerce.cart.splice(idx, 1);
+      SoundFX.play('tap');
+      openCartModal();
+      render();
+    }
+
+    function checkoutCart(total) {
+      if (total > State.wallet.balance) return showToast('Insufficient Super Wallet balance!', '⚠️');
+      State.wallet.balance -= total;
+      State.wallet.transactions.unshift({ id: Date.now(), title: 'Ecommerce Order Checkout', time: 'Just now', amount: total, type: 'debit' });
+      State.ecommerce.cart = [];
+      SoundFX.play('success');
+      closeModal();
+      showToast(`Order placed! Paid ${formatINR(total)}`, '📦');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 10: FOOD COURT
+    ============================================================ */
+    function renderFood() {
+      const f = State.food;
+      const cats = ['All', 'Pizza', 'Burger', 'Indian', 'Chinese'];
+      const q = f.search.trim().toLowerCase();
+      const list = f.restaurants.filter(r => (f.category === 'All' || r.cat === f.category) && (r.name.toLowerCase().includes(q) || r.dish.toLowerCase().includes(q)));
+
+      return `
+        ${renderModuleHeader('FOOD COURT', 'Hyperlocal 20-Min Delivery')}
+        <div class="scroll-area screen-enter stack">
+          <input class="cyber-input" style="padding:10px 12px;" placeholder="Search Biryani, Pizza, Restaurants..." value="${f.search}" oninput="State.food.search=this.value; render();" />
+
+          <div class="h-scroll">
+            ${cats.map(c => `
+              <button onclick="State.food.category='${c}'; SoundFX.play('tap'); render();"
+                style="min-width:68px; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                <div style="width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1.5px solid ${f.category===c?'var(--cyan)':'rgba(0,240,255,0.25)'}; background:${f.category===c?'rgba(0,240,255,0.2)':'rgba(8,22,50,0.7)'}; font-size:18px;">
+                  ${c==='All'?'🍽️':c==='Pizza'?'🍕':c==='Burger'?'🍔':c==='Indian'?'🍛':'🥡'}
+                </div>
+                <span class="fs-12 ${f.category===c?'text-cyan fw-700':'text-muted'}">${c}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="tech-label">NEARBY RESTAURANTS</div>
+          <div class="stack" style="gap:10px;">
+            ${list.map(r => `
+              <div class="glass-card p-14 row">
+                <div>
+                  <div class="fs-14 fw-700">${r.name} <span class="badge badge-green">★ ${r.rating}</span></div>
+                  <div class="fs-12 text-cyan mt-8" style="margin-top:4px;">Popular: ${r.dish} (${formatINR(r.price)})</div>
+                  <div class="fs-12 text-muted">${r.time} • ${r.cost}</div>
+                </div>
+                <button class="btn-outline" onclick="orderFoodDish('${r.name}', '${r.dish}', ${r.price})">Order</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function orderFoodDish(rest, dish, price) {
+      openModal('CONFIRM FOOD ORDER', `
+        <div class="stack">
+          <div class="glass-card p-14">
+            <div class="fs-14 fw-700">${dish}</div>
+            <div class="fs-12 text-muted mt-8">From ${rest} • Est. 22 mins</div>
+            <div class="font-display fs-18 text-cyan mt-12">${formatINR(price)}</div>
+          </div>
+          <button class="btn-cyan" onclick="confirmFoodOrder('${dish}', ${price})">Place Order via Wallet</button>
+        </div>
+      `);
+    }
+
+    function confirmFoodOrder(dish, price) {
+      if (price > State.wallet.balance) return showToast('Insufficient Wallet balance', '⚠️');
+      State.wallet.balance -= price;
+      State.wallet.transactions.unshift({ id: Date.now(), title: `Food - ${dish}`, time: 'Just now', amount: price, type: 'debit' });
+      SoundFX.play('success');
+      closeModal();
+      showToast(`Cooking ${dish}! Arriving in 22 mins`, '🛵');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 11: RIDE SERVICE
+    ============================================================ */
+    function renderRide() {
+      const r = State.ride;
+      return `
+        ${renderModuleHeader('RIDE SERVICE', 'Autonomous & EV Mobility')}
+        <div class="scroll-area screen-enter stack">
+          <!-- Dark-mode cyber route map -->
+          <div class="glass-card" style="overflow:hidden; position:relative; height:155px; background:#030A18;">
+            <svg viewBox="0 0 360 155" style="width:100%; height:100%;">
+              <g stroke="rgba(0,240,255,0.12)" stroke-width="1">
+                <path d="M0 35 H360 M0 75 H360 M0 115 H360 M60 0 V155 M150 0 V155 M240 0 V155 M310 0 V155"/>
+              </g>
+              <path d="M55 115 Q130 40 190 78 T305 42" fill="none" stroke="#00F0FF" stroke-width="3" stroke-dasharray="6 4"/>
+              <circle cx="55" cy="115" r="7" fill="#00FFA3"/>
+              <circle cx="305" cy="42" r="7" fill="#FF3B6B"/>
+            </svg>
+            <div style="position:absolute; bottom:8px; left:10px;" class="badge badge-cyan">18.4 km • ~26 min</div>
+          </div>
+
+          <div class="glass-card p-14 stack" style="gap:8px;">
+            <input class="cyber-input" style="padding:9px;" value="${r.pickup}" oninput="State.ride.pickup=this.value" placeholder="Pickup Location" />
+            <input class="cyber-input" style="padding:9px;" value="${r.drop}" oninput="State.ride.drop=this.value" placeholder="Drop Destination" />
+          </div>
+
+          ${r.activeBooking ? `
+            <div class="glass-card p-14 stack" style="border-color:var(--green);">
+              <div class="row">
+                <span class="badge badge-green">DRIVER ASSIGNED</span>
+                <span class="badge badge-cyan">OTP: 6291</span>
+              </div>
+              <div class="fs-14 fw-700">${r.activeBooking.type} • DL-10-EV-4820</div>
+              <div class="fs-12 text-muted">Captain: Rajesh Kumar (4.9★) • Arriving in ${r.activeBooking.eta}</div>
+              <button class="btn-outline" style="border-color:var(--red); color:var(--red);" onclick="State.ride.activeBooking=null; SoundFX.play('tap'); showToast('Ride cancelled'); render();">Cancel Ride</button>
+            </div>
+          ` : `
+            <div class="stack" style="gap:8px;">
+              ${r.options.map(opt => `
+                <div class="glass-card p-14 row" style="cursor:pointer; border-color:${r.selectedType===opt.type?'var(--cyan)':'var(--cyan-border)'}; background:${r.selectedType===opt.type?'rgba(0,240,255,0.14)':'var(--glass)'};"
+                  onclick="State.ride.selectedType='${opt.type}'; SoundFX.play('tap'); render();">
+                  <div>
+                    <div class="fs-14 fw-700">${opt.type} <span class="fs-12 text-muted">• ${opt.eta}</span></div>
+                    <div class="fs-12 text-muted">${opt.seats} • ${opt.desc}</div>
+                  </div>
+                  <div class="font-display fs-14 text-cyan">${formatINR(opt.fare)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <button class="btn-cyan" onclick="bookRideNow()">Book Now (${r.selectedType})</button>
+          `}
+        </div>
+      `;
+    }
+
+    function bookRideNow() {
+      const opt = State.ride.options.find(o => o.type === State.ride.selectedType);
+      State.ride.activeBooking = opt;
+      SoundFX.play('success');
+      showToast(`${opt.type} booked! Captain arriving in ${opt.eta}`, '🚖');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 12: PROPERTY & BUILD
+    ============================================================ */
+    function renderBuilding() {
+      const b = State.building;
+      const filtered = b.listings.filter(l => l.tab === b.tab);
+      return `
+        ${renderModuleHeader('PROPERTY & BUILD', 'Smart Real Estate & 3D Tours')}
+        <div class="scroll-area screen-enter stack">
+          <div class="tab-row">
+            ${['Buy', 'Rent', 'Projects'].map(t => `
+              <button class="tab-pill ${b.tab === t ? 'active' : ''}" onclick="State.building.tab='${t}'; SoundFX.play('tap'); render();">${t}</button>
+            `).join('')}
+          </div>
+
+          <!-- Interactive Property Map Pins -->
+          <div class="glass-card" style="height:135px; position:relative; overflow:hidden; background:#030D21;">
+            <svg viewBox="0 0 360 135" style="width:100%; height:100%;">
+              <g stroke="rgba(0,240,255,0.12)" stroke-width="1">
+                <path d="M0 30 H360 M0 70 H360 M0 105 H360 M90 0 V135 M180 0 V135 M270 0 V135"/>
+              </g>
+              ${b.listings.map(l => `
+                <g style="cursor:pointer;" onclick="State.building.selectedPin='${l.id}'; State.building.tab='${l.tab}'; SoundFX.play('tap'); render();">
+                  <circle cx="${l.pinX}" cy="${l.pinY}" r="${b.selectedPin===l.id?11:7}" fill="${b.selectedPin===l.id?'#00F0FF':'#00FFA3'}" opacity="0.35"/>
+                  <circle cx="${l.pinX}" cy="${l.pinY}" r="5" fill="${b.selectedPin===l.id?'#00F0FF':'#00FFA3'}"/>
+                </g>
+              `).join('')}
+            </svg>
+            <div style="position:absolute; top:8px; left:10px;" class="badge badge-cyan">Tap Map Pins to Inspect</div>
+          </div>
+
+          <div class="stack" style="gap:10px;">
+            ${filtered.map(l => `
+              <div class="glass-card p-14" style="border-color:${b.selectedPin===l.id?'var(--cyan)':'var(--cyan-border)'};">
+                <div class="row">
+                  <div>
+                    <div class="fs-14 fw-700">${l.name}</div>
+                    <div class="fs-12 text-muted">${l.loc} • ${l.spec}</div>
+                  </div>
+                  <div class="font-display fs-13 text-cyan">${l.price}</div>
+                </div>
+                <div class="row mt-12">
+                  <button class="btn-outline" style="flex:1;" onclick="openVirtualTour('${l.name}', '${l.tour}')">🕶️ Virtual Tour</button>
+                  <button class="btn-cyan" style="flex:1; padding:9px;" onclick="showToast('Callback scheduled for ${l.name}', '📞')">Enquire</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openVirtualTour(name, desc) {
+      openModal(`360° VIRTUAL TOUR // ${name}`, `
+        <div class="stack">
+          <div style="height:160px; border-radius:14px; border:1px solid var(--cyan); background:linear-gradient(135deg, rgba(0,240,255,0.22), #030A1A); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:12px;">
+            <div class="font-display text-cyan">3D HOLOGRAPHIC WALKTHROUGH</div>
+            <div class="fs-12 text-muted mt-8">${desc}</div>
+          </div>
+          <button class="btn-cyan" onclick="closeModal(); showToast('Site visit pass generated!', '🏢')">Book Physical Visit</button>
+        </div>
+      `);
+    }
+
+    /* ============================================================
+       MODULE 13: QUICK DELIVERY
+    ============================================================ */
+    function renderDelivery() {
+      const d = State.delivery;
+      return `
+        ${renderModuleHeader('QUICK DELIVERY', d.packageId)}
+        <div class="scroll-area screen-enter stack">
+          <div class="glass-card" style="height:130px; position:relative; overflow:hidden; background:#030C1E;">
+            <svg viewBox="0 0 360 130" style="width:100%; height:100%;">
+              <path d="M40 95 C110 35, 220 105, 315 40" fill="none" stroke="rgba(0,240,255,0.3)" stroke-width="3" stroke-dasharray="5 5"/>
+              <circle cx="40" cy="95" r="6" fill="#00FFA3"/>
+              <circle cx="315" cy="40" r="6" fill="#FF3B6B"/>
+              <circle cx="${60 + d.stepIndex * 62}" cy="${90 - d.stepIndex * 11}" r="8" fill="#00F0FF"/>
+            </svg>
+            <div style="position:absolute; top:8px; right:10px;" class="badge badge-green">${d.steps[d.stepIndex]}</div>
+          </div>
+
+          <div class="glass-card p-14 stack" style="gap:8px;">
+            <div class="row">
+              <span class="tech-label">PACKAGE ID: ${d.packageId}</span>
+              <button class="badge badge-cyan" onclick="State.delivery.otpRevealed=!State.delivery.otpRevealed; SoundFX.play('tap'); render();">
+                OTP: ${d.otpRevealed ? d.otp : '•••• (Tap)'}
+              </button>
+            </div>
+            <div class="fs-12 text-muted">From: <strong class="text">${d.sender}</strong></div>
+            <div class="fs-12 text-muted">To: <strong class="text">${d.receiver}</strong></div>
+          </div>
+
+          <div class="glass-card p-14 stack" style="gap:10px;">
+            <div class="row">
+              <span class="tech-label">LIVE STATUS TIMELINE</span>
+              <button class="btn-outline" style="padding:4px 9px; font-size:11px;" onclick="advanceDeliveryStep()">Simulate Next Step</button>
+            </div>
+            ${d.steps.map((st, idx) => `
+              <div class="row-start">
+                <div style="width:14px; height:14px; border-radius:50%; background:${idx<=d.stepIndex?'var(--cyan)':'rgba(255,255,255,0.15)'}; box-shadow:${idx===d.stepIndex?'0 0 10px var(--cyan)':'none'};"></div>
+                <div class="fs-13 ${idx<=d.stepIndex?'fw-700 text-cyan':'text-muted'}">${st}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <button class="btn-cyan" onclick="openModal('CONTACT DELIVERY AGENT', '<div class=\'stack\'><div class=\'glass-card p-14\'><strong>${d.agent}</strong><div class=\'fs-12 text-muted mt-8\'>4.9★ Rated Courier • Live GPS Active</div></div><button class=\'btn-cyan\' onclick=\'closeModal(); showToast(&quot;Calling Karan Mehta...&quot;, &quot;📞&quot;)\'>Call Agent</button></div>')">
+            📞 Contact Agent
+          </button>
+        </div>
+      `;
+    }
+
+    function advanceDeliveryStep() {
+      State.delivery.stepIndex = (State.delivery.stepIndex + 1) % State.delivery.steps.length;
+      SoundFX.play('success');
+      showToast(`Status: ${State.delivery.steps[State.delivery.stepIndex]}`, '📦');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 14: B2B TRADE CONNECT
+    ============================================================ */
+    function renderB2B() {
+      const b = State.b2b;
+      const cats = ['All', 'Electricals', 'Packaging', 'Electronics', 'Apparel'];
+      const items = b.items.filter(i => b.category === 'All' || i.cat === b.category);
+      return `
+        ${renderModuleHeader('B2B TRADE CONNECT', 'Wholesale & Bulk RFQs')}
+        <div class="scroll-area screen-enter stack">
+          <button class="btn-cyan" onclick="openRfqModal()">+ Request for Quote (RFQ)</button>
+
+          <div class="tab-row">
+            ${cats.map(c => `
+              <button class="tab-pill ${b.category === c ? 'active' : ''}" onclick="State.b2b.category='${c}'; SoundFX.play('tap'); render();">${c}</button>
+            `).join('')}
+          </div>
+
+          <div class="tech-label">VERIFIED SUPPLIERS & BULK PRICING</div>
+          <div class="stack" style="gap:9px;">
+            ${items.map(i => `
+              <div class="glass-card p-14 row">
+                <div>
+                  <div class="fs-13 fw-700">${i.name}</div>
+                  <div class="fs-12 text-muted">${i.supplier} • MOQ: ${i.moq}</div>
+                  <div class="fs-13 text-green fw-700 mt-8">${formatINR(i.price)} / unit</div>
+                </div>
+                <button class="btn-outline" onclick="openRfqModal('${i.name}')">Get Quote</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="tech-label">ACTIVE RFQs (${b.rfqs.length})</div>
+          ${b.rfqs.map(r => `
+            <div class="glass-card p-14 row">
+              <div>
+                <div class="fs-13 fw-700">${r.item}</div>
+                <div class="fs-12 text-muted">Qty: ${r.qty}</div>
+              </div>
+              <span class="badge badge-green">${r.status}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openRfqModal(preset = '') {
+      openModal('SUBMIT BULK RFQ', `
+        <div class="stack">
+          <input id="rfq-item" class="cyber-input" value="${preset}" placeholder="Product / Material Name" />
+          <input id="rfq-qty" class="cyber-input" value="100 Units" placeholder="Required Quantity" />
+          <button class="btn-cyan" onclick="submitRfq()">Broadcast to Verified Suppliers</button>
+        </div>
+      `);
+    }
+
+    function submitRfq() {
+      const item = document.getElementById('rfq-item').value.trim();
+      const qty = document.getElementById('rfq-qty').value.trim() || '50 Units';
+      if (!item) return showToast('Enter product name', '⚠️');
+      State.b2b.rfqs.unshift({ item, qty, status: 'Sent to 12 Suppliers' });
+      SoundFX.play('success');
+      closeModal();
+      showToast(`RFQ broadcast for ${item}`, '🏭');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 15: LOCAL BAZAR
+    ============================================================ */
+    function renderBazar() {
+      const bz = State.bazar;
+      const cats = ['All', 'Groceries', 'Electronics', 'Pharmacy', 'Apparel'];
+      const list = bz.deals.filter(d => bz.category === 'All' || d.cat === bz.category);
+      return `
+        ${renderModuleHeader('LOCAL BAZAR', 'Neighborhood Deals & Shops')}
+        <div class="scroll-area screen-enter stack">
+          <div class="glass-card p-14" style="background:linear-gradient(135deg, rgba(0,255,163,0.16), rgba(4,12,30,0.9)); border-color:var(--green);">
+            <span class="badge badge-green">MEGA BAZAR WEEKEND</span>
+            <div class="fs-14 fw-700 mt-8">Up to 40% Cashback at Nearby Verified Shops</div>
+            <div class="fs-12 text-muted">Pay via Super Wallet QR at checkout</div>
+          </div>
+
+          <div class="tab-row">
+            ${cats.map(c => `
+              <button class="tab-pill ${bz.category === c ? 'active' : ''}" onclick="State.bazar.category='${c}'; SoundFX.play('tap'); render();">${c}</button>
+            `).join('')}
+          </div>
+
+          <div class="stack" style="gap:9px;">
+            ${list.map(d => {
+              const claimed = bz.claimed.includes(d.id);
+              return `
+                <div class="glass-card p-14 row">
+                  <div>
+                    <div class="fs-14 fw-700">${d.shop} <span class="badge badge-cyan">★ ${d.rating}</span></div>
+                    <div class="fs-12 text-green mt-8" style="margin-top:4px;">${d.deal}</div>
+                    <div class="fs-12 text-muted">${d.dist} away • ${d.min}</div>
+                  </div>
+                  <button class="btn-outline" onclick="claimBazarDeal('${d.id}', '${d.shop}')">${claimed ? '✓ Claimed' : 'Claim'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function claimBazarDeal(id, shop) {
+      if (!State.bazar.claimed.includes(id)) State.bazar.claimed.push(id);
+      SoundFX.play('success');
+      showToast(`Deal claimed for ${shop}!`, '🏷️');
+      render();
+    }
+
+    /* ============================================================
+       MODULE 16: CONTENT LOCKER (UPLOAD)
+    ============================================================ */
+    function renderUpload() {
+      return `
+        ${renderModuleHeader('CONTENT LOCKER', 'Encrypted Cloud Vault')}
+        <div class="scroll-area screen-enter stack">
+          <label class="glass-card p-14 stack" style="text-align:center; border-style:dashed; border-width:1.5px; cursor:pointer;">
+            <input type="file" style="display:none;" onchange="handleRealFileUpload(event)" />
+            <div style="margin:0 auto; color:var(--cyan);">${Icons.upload}</div>
+            <div class="fs-14 fw-700 text-cyan">Tap to Pick File from Device</div>
+            <div class="fs-12 text-muted">PDF, Images, Docs • Auto 256-bit Encryption</div>
+          </label>
+
+          <button class="btn-outline" onclick="simulateFileUpload()">⚡ Simulate Quick Encrypted Upload</button>
+
+          <div class="tech-label">RECENT UPLOADS (${State.upload.files.length})</div>
+          <div class="stack" style="gap:8px;">
+            ${State.upload.files.map((f, idx) => `
+              <div class="glass-card p-14 stack" style="gap:6px;">
+                <div class="row">
+                  <div>
+                    <div class="fs-13 fw-700">${f.name}</div>
+                    <div class="fs-12 text-muted">${f.size} • ${f.status}</div>
+                  </div>
+                  <button class="icon-btn" style="color:var(--red); border-color:rgba(255,59,107,0.35);" onclick="State.upload.files.splice(${idx},1); SoundFX.play('tap'); render();">✕</button>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${f.progress}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleRealFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const sizeStr = file.size > 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+      State.upload.files.unshift({ id: Date.now(), name: file.name, size: sizeStr, status: 'Encrypted', progress: 100 });
+      SoundFX.play('success');
+      showToast(`${file.name} locked in vault!`, '🔐');
+      render();
+    }
+
+    function simulateFileUpload() {
+      const id = Date.now();
+      const sampleName = `Nexus_Backup_${Math.floor(100 + Math.random() * 900)}.pdf`;
+      State.upload.files.unshift({ id, name: sampleName, size: '1.9 MB', status: 'Uploading...', progress: 35 });
+      SoundFX.play('tap');
+      render();
+      setTimeout(() => {
+        const f = State.upload.files.find(x => x.id === id);
+        if (f) {
+          f.progress = 100;
+          f.status = 'Encrypted';
+          SoundFX.play('success');
+          showToast(`${sampleName} encrypted!`, '🔐');
+          if (State.screen === 'upload') render();
+        }
+      }, 650);
+    }
+
+    /* ============================================================
+       MODULE 17: HEALTH SYNAPSE
+    ============================================================ */
+    function renderHealth() {
+      const h = State.health;
+      const pct = Math.min(100, Math.round((h.steps / h.stepGoal) * 100));
+      return `
+        ${renderModuleHeader('HEALTH SYNAPSE', 'Vitals & Telemedicine')}
+        <div class="scroll-area screen-enter stack">
+          <div class="grid-2">
+            <div class="glass-card p-14">
+              <div class="tech-label">DAILY STEPS</div>
+              <div class="font-display fs-18 text-cyan mt-8">${h.steps.toLocaleString('en-IN')}</div>
+              <div class="fs-12 text-muted">Goal: ${h.stepGoal.toLocaleString('en-IN')} (${pct}%)</div>
+              <div class="progress-track mt-8"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+            <div class="glass-card p-14">
+              <div class="tech-label">HEART RATE & SLEEP</div>
+              <div class="row-start mt-8">
+                <span class="heart-beat text-red" style="font-size:20px;">♥</span>
+                <span class="font-display fs-18 text-green">${h.bpm} BPM</span>
+              </div>
+              <div class="fs-12 text-muted mt-8">Sleep: ${h.sleep} (Deep)</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <button class="btn-cyan" style="padding:11px;" onclick="openAppointmentModal()">+ Book Appointment</button>
+            <button class="btn-outline" onclick="openMedicineModal()">💊 Order Medicines</button>
+          </div>
+
+          <div class="glass-card p-14">
+            <div class="row">
+              <span class="tech-label">WEEKLY ACTIVITY CHART</span>
+              <span class="badge badge-cyan">${h.selectedDay}: ${h.weekly.find(w=>w.day===h.selectedDay).steps} steps</span>
+            </div>
+            <div style="display:flex; align-items:flex-end; justify-content:space-between; height:105px; margin-top:14px; gap:6px;">
+              ${h.weekly.map(w => {
+                const barH = Math.round((w.steps / 11000) * 80);
+                const active = h.selectedDay === w.day;
+                return `
+                  <button onclick="State.health.selectedDay='${w.day}'; SoundFX.play('tap'); render();"
+                    style="flex:1; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                    <div style="width:100%; height:${barH}px; border-radius:6px; background:${active?'var(--cyan)':'rgba(0,240,255,0.28)'}; box-shadow:${active?'0 0 12px var(--cyan)':'none'};"></div>
+                    <span class="fs-12 ${active?'text-cyan fw-700':'text-muted'}">${w.day}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="tech-label">UPCOMING APPOINTMENTS</div>
+          ${h.appointments.map(a => `
+            <div class="glass-card p-14 row">
+              <div>
+                <div class="fs-13 fw-700">${a.doc}</div>
+                <div class="fs-12 text-cyan">${a.slot}</div>
+              </div>
+              <span class="badge badge-green">Confirmed</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openAppointmentModal() {
+      openModal('BOOK DOCTOR CONSULTATION', `
+        <div class="stack">
+          <select id="doc-select" class="cyber-select">
+            <option>Dr. Vikram Sethi (General Physician)</option>
+            <option>Dr. Ananya Rao (Dermatology)</option>
+            <option>Dr. Arjun Malhotra (Orthopedics)</option>
+          </select>
+          <input id="doc-slot" class="cyber-input" value="Today, 6:30 PM (Video Consult)" />
+          <button class="btn-cyan" onclick="confirmDocAppt()">Confirm Slot (₹499)</button>
+        </div>
+      `);
+    }
+
+    function confirmDocAppt() {
+      const doc = document.getElementById('doc-select').value;
+      const slot = document.getElementById('doc-slot').value;
+      State.health.appointments.unshift({ doc, slot });
+      SoundFX.play('success');
+      closeModal();
+      showToast(`Appointment booked with ${doc}`, '🩺');
+      render();
+    }
+
+    function openMedicineModal() {
+      openModal('ORDER MEDICINES // 15 MIN', `
+        <div class="stack">
+          <input id="med-name" class="cyber-input" value="Vitamin D3 + Multivitamin Pack" placeholder="Medicine or Prescription" />
+          <div class="glass-card p-14 row">
+            <span>Apollo Cyber Pharmacy Total</span>
+            <strong class="text-green">₹385</strong>
+          </div>
+          <button class="btn-cyan" onclick="closeModal(); SoundFX.play('success'); showToast('Medicines dispatched via express drone!', '💊');">Order Now</button>
+        </div>
+      `);
+    }
+
+    /* ============================================================
+       MODULE 18: BILL DESK
+    ============================================================ */
+    function renderBills() {
+      const totalDue = State.bills.filter(b => !b.paid).reduce((s, b) => s + b.amount, 0);
+      return `
+        ${renderModuleHeader('BILL DESK', 'BBPS Instant Utilities')}
+        <div class="scroll-area screen-enter stack">
+          <div class="glass-card p-14" style="background:linear-gradient(135deg, rgba(0,240,255,0.16), rgba(4,12,30,0.9));">
+            <div class="tech-label">TOTAL AMOUNT DUE</div>
+            <div class="row mt-8">
+              <div class="font-display fs-24 ${totalDue>0?'text-amber':'text-green'}">${formatINR(totalDue)}</div>
+              ${totalDue > 0 ? `<button class="btn-cyan" style="width:auto; padding:10px 16px;" onclick="payAllBills(${totalDue})">Pay All</button>` : `<span class="badge badge-green">All Cleared ✓</span>`}
+            </div>
+          </div>
+
+          <div class="tech-label">UTILITY BILLS</div>
+          <div class="stack" style="gap:9px;">
+            ${State.bills.map((b, idx) => `
+              <div class="glass-card p-14 row">
+                <div>
+                  <div class="fs-14 fw-700">${b.type} <span class="badge ${b.paid?'badge-green':'badge-red'}">${b.paid?'Paid':'Unpaid'}</span></div>
+                  <div class="fs-12 text-muted mt-8" style="margin-top:4px;">${b.provider} • #${b.billNo}</div>
+                  <div class="fs-12 text-muted">Due: ${b.due}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="font-display fs-14 text-cyan">${formatINR(b.amount)}</div>
+                  ${!b.paid ? `<button class="btn-outline mt-8" style="padding:5px 11px;" onclick="paySingleBill(${idx})">Pay Now</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function paySingleBill(idx) {
+      const b = State.bills[idx];
+      if (b.amount > State.wallet.balance) return showToast('Insufficient Super Wallet balance', '⚠️');
+      State.wallet.balance -= b.amount;
+      b.paid = true;
+      State.wallet.transactions.unshift({ id: Date.now(), title: `Bill Paid - ${b.type}`, time: 'Just now', amount: b.amount, type: 'debit' });
+      SoundFX.play('success');
+      showToast(`${b.type} bill of ${formatINR(b.amount)} paid!`, '⚡');
+      render();
+    }
+
+    function payAllBills(totalDue) {
+      if (totalDue > State.wallet.balance) return showToast('Insufficient Super Wallet balance', '⚠️');
+      State.wallet.balance -= totalDue;
+      State.bills.forEach(b => b.paid = true);
+      State.wallet.transactions.unshift({ id: Date.now(), title: 'Bill Desk - Pay All Utilities', time: 'Just now', amount: totalDue, type: 'debit' });
+      SoundFX.play('success');
+      showToast(`All bills cleared (${formatINR(totalDue)})!`, '🎉');
+      render();
+    }
+
+    /* ============================================================
+       MAIN RENDER ROUTER
+    ============================================================ */
+    const ROUTES = {
+      auth: renderAuthScreen,
+      dashboard: renderDashboard,
+      wallet: renderWallet,
+      travel: renderTravel,
+      bank: renderBank,
+      stocks: renderStocks,
+      khata: renderKhata,
+      entertainment: renderEntertainment,
+      sport: renderSport,
+      news: renderNews,
+      ecommerce: renderEcommerce,
+      food: renderFood,
+      ride: renderRide,
+      building: renderBuilding,
+      delivery: renderDelivery,
+      b2b: renderB2B,
+      bazar: renderBazar,
+      upload: renderUpload,
+      health: renderHealth,
+      bills: renderBills
+    };
+
+    function render() {
+      const root = document.getElementById('screen-root');
+      const viewFn = ROUTES[State.screen] || renderDashboard;
+      root.innerHTML = viewFn();
+    }
+
+    // Boot Application
+    render();
+  </script>
+</body>
+</html>
+
